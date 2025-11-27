@@ -1,0 +1,23 @@
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/text/TextLayoutManager.kt b/ReactAndroid/src/main/java/com/facebook/react/views/text/TextLayoutManager.kt
+index 7598ae7523348370f872901eb25e8f1228f0fb12..28b3e92038ee0faf33591e4c57ba51d5cbd45a78 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/views/text/TextLayoutManager.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/views/text/TextLayoutManager.kt
+@@ -542,7 +542,17 @@ internal object TextLayoutManager {
+           text, paint, layoutWidth, alignment, 1f, 0f, boring, includeFontPadding)
+     }
+ 
+-    val desiredWidth = ceil(Layout.getDesiredWidth(text, paint)).toInt()
++      val advanceWidth = Layout.getDesiredWidth(text, paint)
++
++      // android 15+ has "useBoundsForWidth" set to true by default
++      // https://developer.android.com/about/versions/15/behavior-changes-15#textview-width
++      // This adds extra width in some fonts so we use max of bounds width and advance width. Without this, some fonts will register incorrect width leading to text wrapping
++      val bounds = android.graphics.Rect()
++      paint.getTextBounds(text.toString(), 0, text.length, bounds)
++      val boundsWidth = bounds.width().toFloat()
++      val trueWidth = max(advanceWidth, boundsWidth)
++
++      val desiredWidth = ceil(trueWidth).toInt()
+ 
+     val layoutWidth =
+         when (widthYogaMeasureMode) {
