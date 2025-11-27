@@ -235,7 +235,7 @@ export default function HomeScreen() {
                       lineHeight: size * 1.75,
                     }}
                   >
-                    Prison Break
+                    Prison <Text style={{ fontWeight: "bold" }}>Break</Text>
                   </Text>
                 </View>
               ))}
